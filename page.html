@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<!--
+  【著作權聲明】
+  伊叫啥物名(器官篇) - 遊戲 — 台語教學網頁
+  Copyright © 2026 詹宗龍（臺中明道中學）. All rights reserved.
+  【引用來源】
+  器官圖示由詹宗龍合法購自 The Noun Project（https://thenounproject.com/），依其授權條款使用。
+  臺羅字型使用「豆腐烏 Tauhu Oo」（https://tauhu.tw/），依 SIL Open Font License 1.1 授權。
+  本網頁之程式碼、版面與教案設計著作權屬詹宗龍所有，僅供非營利之教育教學使用；前述引用之他人作品，著作權仍屬各原權利人。
+  未經著作權人書面授權，不得重製、改作、散布或修改本網頁之全部或一部分。
+-->
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="author" content="詹宗龍（臺中明道中學）">
+    <meta name="copyright" content="© 2026 詹宗龍（臺中明道中學）。保留一切權利。">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>器官亂數</title>
+    <link href="https://tauhu.tw/tauhu-oo.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: tauhu-oo, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: #000;
+        }
+
+        #game-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        /* 橫式螢幕使用 pic.png */
+        @media screen and (orientation: landscape) {
+            #game-container {
+                background-image: url("img/image.jpg");
+                background-size: 100% 100%;
+            }
+        }
+
+        /* 直式螢幕使用 pic2.png */
+        @media screen and (orientation: portrait) {
+            #game-container {
+                background-image: url("img/image.png");
+            }
+        }
+
+        .slide {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column-reverse;
+            padding: 2vh 2vw;
+            transform: translateY(-30pt);
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        .slide-image {
+            max-width: 60%;
+            max-height: 60%;
+            object-fit: contain;
+            animation: fadeIn 0.1s ease-in;
+            pointer-events: none;
+        }
+
+        .slide-text {
+            font-size: 4vw;
+            color: #333;
+            margin-bottom: 2vh;
+            text-align: center;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(255,255,255,0.8);
+            animation: fadeIn 0.1s ease-in;
+        }
+
+        /* 橫式螢幕羅馬字放大 0.8 倍 */
+        @media screen and (orientation: landscape) {
+            .slide-text {
+                font-size: calc(4vw * 1.8);
+            }
+        }
+
+        /* 直式螢幕羅馬字放大 0.5 倍 */
+        @media screen and (orientation: portrait) {
+            .slide-text {
+                font-size: calc(4vw * 1.5);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        #status {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 18px;
+            z-index: 1000;
+        }
+
+        /* 台羅拼音表按鈕 */
+        #tailo-btn {
+            position: fixed;
+            top: 80px;
+            left: 20px;
+            background: rgba(0,100,200,0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 1000;
+            transition: background 0.3s;
+        }
+
+        #tailo-btn:hover {
+            background: rgba(0,120,220,0.9);
+        }
+
+        /* 台羅拼音表全螢幕顯示 */
+        #tailo-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        #tailo-overlay.show {
+            display: flex;
+        }
+
+        #tailo-image {
+            max-width: 95vw;
+            max-height: 85vh;
+            object-fit: contain;
+        }
+
+        #tailo-close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(200,0,0,0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 5px;
+            font-size: 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        #tailo-close-btn:hover {
+            background: rgba(220,0,0,0.9);
+        }
+
+        /* 響應式設計 - 平板 */
+        @media screen and (max-width: 1024px) {
+            .slide-image {
+                max-width: 70%;
+                max-height: 65%;
+            }
+
+            #status {
+                font-size: 16px;
+                padding: 8px 16px;
+                top: 15px;
+                left: 15px;
+            }
+
+            #tailo-btn {
+                font-size: 16px;
+                padding: 8px 16px;
+                top: 65px;
+                left: 15px;
+            }
+        }
+
+        /* 響應式設計 - 手機 */
+        @media screen and (max-width: 768px) {
+            .slide {
+                padding: 3vh 3vw;
+            }
+
+            .slide-image {
+                max-width: 80%;
+                max-height: 70%;
+            }
+
+            .slide-text {
+                margin-bottom: 3vh;
+            }
+
+            #status {
+                font-size: 14px;
+                padding: 8px 12px;
+                top: 10px;
+                left: 10px;
+            }
+
+            #tailo-btn {
+                font-size: 14px;
+                padding: 8px 12px;
+                top: 55px;
+                left: 10px;
+            }
+
+            #tailo-close-btn {
+                font-size: 18px;
+                padding: 10px 20px;
+                top: 15px;
+                right: 15px;
+            }
+        }
+
+        /* 響應式設計 - 小手機 */
+        @media screen and (max-width: 480px) {
+            .slide {
+                padding: 2vh 2vw;
+            }
+
+            .slide-image {
+                max-width: 85%;
+                max-height: 65%;
+            }
+
+            .slide-text {
+                margin-bottom: 2vh;
+            }
+
+            #status {
+                font-size: 12px;
+                padding: 6px 10px;
+                top: 8px;
+                left: 8px;
+            }
+
+            #tailo-btn {
+                font-size: 12px;
+                padding: 6px 10px;
+                top: 48px;
+                left: 8px;
+            }
+
+            #tailo-close-btn {
+                font-size: 16px;
+                padding: 8px 16px;
+                top: 10px;
+                right: 10px;
+            }
+        }
+
+        /* 橫向模式優化 */
+        @media screen and (orientation: landscape) and (max-height: 600px) {
+            .slide-image {
+                max-height: 55%;
+            }
+
+            .slide-text {
+                font-size: calc(3vh * 1.8);
+                margin-bottom: 1vh;
+            }
+        }
+    </style>
+<!--FAVICON--><link rel="icon" type="image/png" sizes="192x192" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><!--/FAVICON-->
+</head>
+<body>
+    <div id="game-container">
+
+        <div class="slide" data-id="1">
+            <img src="img/1.jpg" alt="slide 1" class="slide-image">
+            <div class="slide-text">額頭hia̍h-thâu</div>
+        </div>
+
+        <div class="slide" data-id="2">
+            <img src="img/1.jpg" alt="slide 2" class="slide-image">
+            <div class="slide-text">頭額thâu-hia̍h</div>
+        </div>
+
+        <div class="slide" data-id="3">
+            <img src="img/1.jpg" alt="slide 3" class="slide-image">
+            <div class="slide-text">頭殼額仔thâu-khak-hia̍h-á</div>
+        </div>
+
+        <div class="slide" data-id="4">
+            <img src="img/1.jpg" alt="slide 4" class="slide-image">
+            <div class="slide-text">天平thian-pîng</div>
+        </div>
+
+        <div class="slide" data-id="5">
+            <img src="img/1.jpg" alt="slide 5" class="slide-image">
+            <div class="slide-text">前擴tsîng-khok</div>
+        </div>
+
+        <div class="slide" data-id="6">
+            <img src="img/6.jpg" alt="slide 6" class="slide-image">
+            <div class="slide-text">頷頸ām-kún/頷ām</div>
+        </div>
+
+        <div class="slide" data-id="7">
+            <img src="img/7.jpg" alt="slide 7" class="slide-image">
+            <div class="slide-text">頷腮ām-tshi</div>
+        </div>
+
+        <div class="slide" data-id="8">
+            <img src="img/8.jpg" alt="slide 8" class="slide-image">
+            <div class="slide-text">頷胿ām-kui</div>
+        </div>
+
+        <div class="slide" data-id="9">
+            <img src="img/9.jpg" alt="slide 9" class="slide-image">
+            <div class="slide-text">下頦ē-hâi/huâi</div>
+        </div>
+
+        <div class="slide" data-id="10">
+            <img src="img/9.jpg" alt="slide 10" class="slide-image">
+            <div class="slide-text">下𦜆ē-ham</div>
+        </div>
+
+        <div class="slide" data-id="11">
+            <img src="img/9.jpg" alt="slide 11" class="slide-image">
+            <div class="slide-text">下顎ē-kok/khok/gok</div>
+        </div>
+
+        <div class="slide" data-id="12">
+            <img src="img/9.jpg" alt="slide 12" class="slide-image">
+            <div class="slide-text">喙下斗tshuì-ē-táu</div>
+        </div>
+
+        <div class="slide" data-id="13">
+            <img src="img/13.jpg" alt="slide 13" class="slide-image">
+            <div class="slide-text">目眉ba̍k-bâi</div>
+        </div>
+
+        <div class="slide" data-id="14">
+            <img src="img/14.jpg" alt="slide 14" class="slide-image">
+            <div class="slide-text">目蚶ba̍k-ham</div>
+        </div>
+
+        <div class="slide" data-id="15">
+            <img src="img/14.jpg" alt="slide 15" class="slide-image">
+            <div class="slide-text">目睭皮ba̍k-tsiu-phuê/phê</div>
+        </div>
+
+        <div class="slide" data-id="16">
+            <img src="img/16.jpg" alt="slide 16" class="slide-image">
+            <div class="slide-text">目睭仁ba̍k-tsiu-jîn</div>
+        </div>
+
+        <div class="slide" data-id="17">
+            <img src="img/16.jpg" alt="slide 17" class="slide-image">
+            <div class="slide-text">目睭ba̍k-tsiu</div>
+        </div>
+
+        <div class="slide" data-id="18">
+            <img src="img/18.jpg" alt="slide 18" class="slide-image">
+            <div class="slide-text">目空ba̍k-khang</div>
+        </div>
+
+        <div class="slide" data-id="19">
+            <img src="img/19.jpg" alt="slide 19" class="slide-image">
+            <div class="slide-text">目箍ba̍k-khoo</div>
+        </div>
+
+        <div class="slide" data-id="20">
+            <img src="img/20.jpg" alt="slide 20" class="slide-image">
+            <div class="slide-text">目頭ba̍k-thâu</div>
+        </div>
+
+        <div class="slide" data-id="21">
+            <img src="img/20.jpg" alt="slide 21" class="slide-image">
+            <div class="slide-text">印堂ìn-tông</div>
+        </div>
+
+        <div class="slide" data-id="22">
+            <img src="img/22.jpg" alt="slide 22" class="slide-image">
+            <div class="slide-text">目睫毛ba̍k-tsiah/tsiap-mn̂g</div>
+        </div>
+
+        <div class="slide" data-id="23">
+            <img src="img/22.jpg" alt="slide 23" class="slide-image">
+            <div class="slide-text">目睭毛ba̍k-tsiu-mn̂g</div>
+        </div>
+
+        <div class="slide" data-id="24">
+            <img src="img/24.jpg" alt="slide 24" class="slide-image">
+            <div class="slide-text">耳hīnn/hī</div>
+        </div>
+
+        <div class="slide" data-id="25">
+            <img src="img/24.jpg" alt="slide 25" class="slide-image">
+            <div class="slide-text">耳仔hīnn/hī-á</div>
+        </div>
+
+        <div class="slide" data-id="26">
+            <img src="img/26.jpg" alt="slide 26" class="slide-image">
+            <div class="slide-text">耳空hīnn/hī-khang</div>
+        </div>
+
+        <div class="slide" data-id="27">
+            <img src="img/27.jpg" alt="slide 27" class="slide-image">
+            <div class="slide-text">耳甕仔hīnn/hī-àng-á</div>
+        </div>
+
+        <div class="slide" data-id="28">
+            <img src="img/28.jpg" alt="slide 28" class="slide-image">
+            <div class="slide-text">耳鏡hīnn/hī-kiànn</div>
+        </div>
+
+        <div class="slide" data-id="29">
+            <img src="img/28.jpg" alt="slide 29" class="slide-image">
+            <div class="slide-text">耳空鬼仔hīnn/hī-khang-kuí-á</div>
+        </div>
+
+        <div class="slide" data-id="30">
+            <img src="img/30.jpg" alt="slide 30" class="slide-image">
+            <div class="slide-text">耳珠hīnn/hī-tsu</div>
+        </div>
+
+        <div class="slide" data-id="31">
+            <img src="img/31.jpg" alt="slide 31" class="slide-image">
+            <div class="slide-text">喙鬚tshuì-tshiu</div>
+        </div>
+
+        <div class="slide" data-id="32">
+            <img src="img/31.jpg" alt="slide 32" class="slide-image">
+            <div class="slide-text">鬍鬚hôo-tshiu</div>
+        </div>
+
+        <div class="slide" data-id="33">
+            <img src="img/33.jpg" alt="slide 33" class="slide-image">
+            <div class="slide-text">血筋hueh-kin/huih-kun</div>
+        </div>
+
+        <div class="slide" data-id="34">
+            <img src="img/33.jpg" alt="slide 34" class="slide-image">
+            <div class="slide-text">血管hueh-/huih-kńg</div>
+        </div>
+
+        <div class="slide" data-id="35">
+            <img src="img/33.jpg" alt="slide 35" class="slide-image">
+            <div class="slide-text">紅筋âng-kin/kun</div>
+        </div>
+
+        <div class="slide" data-id="36">
+            <img src="img/36.jpg" alt="slide 36" class="slide-image">
+            <div class="slide-text">腰尺io-tshioh</div>
+        </div>
+
+        <div class="slide" data-id="37">
+            <img src="img/37.jpg" alt="slide 37" class="slide-image">
+            <div class="slide-text">腰子io-tsí</div>
+        </div>
+
+        <div class="slide" data-id="38">
+            <img src="img/38.jpg" alt="slide 38" class="slide-image">
+            <div class="slide-text">腰骨io-kut</div>
+        </div>
+
+        <div class="slide" data-id="39">
+            <img src="img/38.jpg" alt="slide 39" class="slide-image">
+            <div class="slide-text">腰脊骨io-tsiah-kut</div>
+        </div>
+
+        <div class="slide" data-id="40">
+            <img src="img/40.jpg" alt="slide 40" class="slide-image">
+            <div class="slide-text">龍骨liông-kut/lîng-kut</div>
+        </div>
+
+        <div class="slide" data-id="41">
+            <img src="img/41.jpg" alt="slide 41" class="slide-image">
+            <div class="slide-text">大頭拇tuā-thâu-bú/bó</div>
+        </div>
+
+        <div class="slide" data-id="42">
+            <img src="img/41.jpg" alt="slide 42" class="slide-image">
+            <div class="slide-text">指頭拇公tsíng-thâu-bú-kong</div>
+        </div>
+
+        <div class="slide" data-id="43">
+            <img src="img/41.jpg" alt="slide 43" class="slide-image">
+            <div class="slide-text">大拇公tuā-bú-kong</div>
+        </div>
+
+        <div class="slide" data-id="44">
+            <img src="img/41.jpg" alt="slide 44" class="slide-image">
+            <div class="slide-text">大拇翁tuā-bú-ong</div>
+        </div>
+
+        <div class="slide" data-id="45">
+            <img src="img/45.jpg" alt="slide 45" class="slide-image">
+            <div class="slide-text">尾指bué/bé-tsáinn</div>
+        </div>
+
+        <div class="slide" data-id="46">
+            <img src="img/46.jpg" alt="slide 46" class="slide-image">
+            <div class="slide-text">後齻āu-tsan</div>
+        </div>
+
+        <div class="slide" data-id="47">
+            <img src="img/47.jpg" alt="slide 47" class="slide-image">
+            <div class="slide-text">指指kí-tsáinn</div>
+        </div>
+
+        <div class="slide" data-id="48">
+            <img src="img/47.jpg" alt="slide 48" class="slide-image">
+            <div class="slide-text">二指jī/lī-tsáinn</div>
+        </div>
+
+        <div class="slide" data-id="49">
+            <img src="img/49.jpg" alt="slide 49" class="slide-image">
+            <div class="slide-text">屎桮齒sái-pue/pe-khí</div>
+        </div>
+
+        <div class="slide" data-id="50">
+            <img src="img/49.jpg" alt="slide 50" class="slide-image">
+            <div class="slide-text">前齒 tsîng-khí</div>
+        </div>
+
+        <div class="slide" data-id="51">
+            <img src="img/49.jpg" alt="slide 51" class="slide-image">
+            <div class="slide-text">人中齒jîn-tiong-khí</div>
+        </div>
+
+        <div class="slide" data-id="52">
+            <img src="img/49.jpg" alt="slide 52" class="slide-image">
+            <div class="slide-text">門齒mn̂g-khí</div>
+        </div>
+
+        <div class="slide" data-id="53">
+            <img src="img/49.jpg" alt="slide 53" class="slide-image">
+            <div class="slide-text">頭前齒thâu-tsîng-khí</div>
+        </div>
+
+        <div class="slide" data-id="54">
+            <img src="img/54.jpg" alt="slide 54" class="slide-image">
+            <div class="slide-text">䆀指bái-tsáinn</div>
+        </div>
+
+        <div class="slide" data-id="55">
+            <img src="img/54.jpg" alt="slide 55" class="slide-image">
+            <div class="slide-text">尾二指bué-jī/lī-tsáinn</div>
+        </div>
+
+        <div class="slide" data-id="56">
+            <img src="img/56.jpg" alt="slide 56" class="slide-image">
+            <div class="slide-text">角齒kak-khí</div>
+        </div>
+
+        <div class="slide" data-id="57">
+            <img src="img/56.jpg" alt="slide 57" class="slide-image">
+            <div class="slide-text">狗牙káu-gê</div>
+        </div>
+
+        <div class="slide" data-id="58">
+            <img src="img/56.jpg" alt="slide 58" class="slide-image">
+            <div class="slide-text">豬哥牙ti/tu-ko-gê</div>
+        </div>
+
+        <div class="slide" data-id="59">
+            <img src="img/59.jpg" alt="slide 59" class="slide-image">
+            <div class="slide-text">中指tiong-tsáinn</div>
+        </div>
+
+        <div class="slide" data-id="60">
+            <img src="img/60.jpg" alt="slide 60" class="slide-image">
+            <div class="slide-text">跤目kha-ba̍k</div>
+        </div>
+
+        <div class="slide" data-id="61">
+            <img src="img/61.jpg" alt="slide 61" class="slide-image">
+            <div class="slide-text">跤跡kha-jiah/liah</div>
+        </div>
+
+        <div class="slide" data-id="62">
+            <img src="img/61.jpg" alt="slide 62" class="slide-image">
+            <div class="slide-text">跤模kha-bôo</div>
+        </div>
+
+        <div class="slide" data-id="63">
+            <img src="img/63.jpg" alt="slide 63" class="slide-image">
+            <div class="slide-text">跤尾kha-bué/bé</div>
+        </div>
+
+        <div class="slide" data-id="64">
+            <img src="img/64.jpg" alt="slide 64" class="slide-image">
+            <div class="slide-text">跤後肚kha-āu-tóo</div>
+        </div>
+
+        <div class="slide" data-id="65">
+            <img src="img/65.jpg" alt="slide 65" class="slide-image">
+            <div class="slide-text">跤後蹬kha-āu-tenn</div>
+        </div>
+
+        <div class="slide" data-id="66">
+            <img src="img/66.jpg" alt="slide 66" class="slide-image">
+            <div class="slide-text">跤頭趺kha-thâu-u/hu</div>
+        </div>
+
+        <div class="slide" data-id="67">
+            <img src="img/67.jpg" alt="slide 67" class="slide-image">
+            <div class="slide-text">跤後曲kha-āu-khiau</div>
+        </div>
+
+        <div class="slide" data-id="68">
+            <img src="img/67.jpg" alt="slide 68" class="slide-image">
+            <div class="slide-text">跤曲kha-khiau</div>
+        </div>
+
+        <div class="slide" data-id="69">
+            <img src="img/69.jpg" alt="slide 69" class="slide-image">
+            <div class="slide-text">跤後筋kha-āu-kin/kun</div>
+        </div>
+
+        <div class="slide" data-id="70">
+            <img src="img/70.jpg" alt="slide 70" class="slide-image">
+            <div class="slide-text">跤鼻臁kha-phīnn-liâm</div>
+        </div>
+
+        <div class="slide" data-id="71">
+            <img src="img/70.jpg" alt="slide 71" class="slide-image">
+            <div class="slide-text">跤胴骨kha-tâng-kut</div>
+        </div>
+
+        <div class="slide" data-id="72">
+            <img src="img/72.jpg" alt="slide 72" class="slide-image">
+            <div class="slide-text">跤盤kha-puânn</div>
+        </div>
+
+        <div class="slide" data-id="73">
+            <img src="img/73.jpg" alt="slide 73" class="slide-image">
+            <div class="slide-text">跤底kha-té/tué</div>
+        </div>
+
+        <div class="slide" data-id="74">
+            <img src="img/74.jpg" alt="slide 74" class="slide-image">
+            <div class="slide-text">跤刀kha-to</div>
+        </div>
+
+        <div class="slide" data-id="75">
+            <img src="img/75.jpg" alt="slide 75" class="slide-image">
+            <div class="slide-text">尻川kha-tshng</div>
+        </div>
+
+        <div class="slide" data-id="76">
+            <img src="img/75.jpg" alt="slide 76" class="slide-image">
+            <div class="slide-text">尻川䫌kha-tshng-phué</div>
+        </div>
+
+        <div class="slide" data-id="77">
+            <img src="img/75.jpg" alt="slide 77" class="slide-image">
+            <div class="slide-text">尻川斗kha-tshng-táu</div>
+        </div>
+
+        <div class="slide" data-id="78">
+            <img src="img/78.jpg" alt="slide 78" class="slide-image">
+            <div class="slide-text">尻川骨kha-tshng-kut</div>
+        </div>
+
+        <div class="slide" data-id="79">
+            <img src="img/79.jpg" alt="slide 79" class="slide-image">
+            <div class="slide-text">尻脊骿kha/ka-tsiah-phiann</div>
+        </div>
+
+        <div class="slide" data-id="80">
+            <img src="img/80.jpg" alt="slide 80" class="slide-image">
+            <div class="slide-text">齒岸khí-huānn</div>
+        </div>
+
+        <div class="slide" data-id="81">
+            <img src="img/81.jpg" alt="slide 81" class="slide-image">
+            <div class="slide-text">曲痀khiau-ku</div>
+        </div>
+
+        <div class="slide" data-id="82">
+            <img src="img/82.jpg" alt="slide 82" class="slide-image">
+            <div class="slide-text">肩胛king-kah</div>
+        </div>
+
+        <div class="slide" data-id="83">
+            <img src="img/82.jpg" alt="slide 83" class="slide-image">
+            <div class="slide-text">肩胛頭king-kah-thâu</div>
+        </div>
+
+        <div class="slide" data-id="84">
+            <img src="img/82.jpg" alt="slide 84" class="slide-image">
+            <div class="slide-text">肩頭king-thâu</div>
+        </div>
+
+        <div class="slide" data-id="85">
+            <img src="img/85.jpg" alt="slide 85" class="slide-image">
+            <div class="slide-text">胳胴跤kueh-lang-kha</div>
+        </div>
+
+        <div class="slide" data-id="86">
+            <img src="img/85.jpg" alt="slide 86" class="slide-image">
+            <div class="slide-text">胳下空koh-ē-khang</div>
+        </div>
+
+        <div class="slide" data-id="87">
+            <img src="img/85.jpg" alt="slide 87" class="slide-image">
+            <div class="slide-text">胳耳空kueh-hīnn-khang</div>
+        </div>
+
+        <div class="slide" data-id="88">
+            <img src="img/88.jpg" alt="slide 88" class="slide-image">
+            <div class="slide-text">骨節kut-tsat</div>
+        </div>
+
+        <div class="slide" data-id="89">
+            <img src="img/88.jpg" alt="slide 89" class="slide-image">
+            <div class="slide-text">骨輪kut-lûn</div>
+        </div>
+
+        <div class="slide" data-id="90">
+            <img src="img/88.jpg" alt="slide 90" class="slide-image">
+            <div class="slide-text">骨目kut-ba̍k</div>
+        </div>
+
+        <div class="slide" data-id="91">
+            <img src="img/91.jpg" alt="slide 91" class="slide-image">
+            <div class="slide-text">毛跤mn̂g-kha</div>
+        </div>
+
+        <div class="slide" data-id="92">
+            <img src="img/91.jpg" alt="slide 92" class="slide-image">
+            <div class="slide-text">毛尾仔mn̂g-bué/bé-á</div>
+        </div>
+
+        <div class="slide" data-id="93">
+            <img src="img/93.jpg" alt="slide 93" class="slide-image">
+            <div class="slide-text">毛繐mn̂g/moo/môo-sui</div>
+        </div>
+
+        <div class="slide" data-id="94">
+            <img src="img/94.jpg" alt="slide 94" class="slide-image">
+            <div class="slide-text">嚨喉nâ-âu</div>
+        </div>
+
+        <div class="slide" data-id="95">
+            <img src="img/95.jpg" alt="slide 95" class="slide-image">
+            <div class="slide-text">喉鐘âu-tsing</div>
+        </div>
+
+        <div class="slide" data-id="96">
+            <img src="img/95.jpg" alt="slide 96" class="slide-image">
+            <div class="slide-text">嚨喉蒂仔nâ-âu-tì-á</div>
+        </div>
+
+        <div class="slide" data-id="97">
+            <img src="img/97.jpg" alt="slide 97" class="slide-image">
+            <div class="slide-text">後擴āu-khok</div>
+        </div>
+
+        <div class="slide" data-id="98">
+            <img src="img/98.jpg" alt="slide 98" class="slide-image">
+            <div class="slide-text">頂𦜆tíng-ham</div>
+        </div>
+
+        <div class="slide" data-id="99">
+            <img src="img/99.jpg" alt="slide 99" class="slide-image">
+            <div class="slide-text">胸坎hing-khám</div>
+        </div>
+
+    </div>
+    <div id="status">點擊開始/暫停</div>
+    <div id="tailo-btn">台羅拼音表</div>
+
+    <!-- 台羅拼音表全螢幕顯示 -->
+    <div id="tailo-overlay">
+        <img id="tailo-image" src="img/tailo-image.png" alt="台羅拼音表">
+        <div id="tailo-close-btn">返回</div>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let currentSlideIndex = 0;
+        let isPlaying = false;
+        let intervalId = null;
+
+        // 隨機排序函數
+        function getRandomSlideIndex() {
+            return Math.floor(Math.random() * totalSlides);
+        }
+
+        // 顯示特定投影片
+        function showSlide(index) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[index].classList.add('active');
+            currentSlideIndex = index;
+        }
+
+        // 播放函數
+        function play() {
+            if (intervalId) {
+                clearInterval(intervalId);
+            }
+            
+            intervalId = setInterval(() => {
+                const randomIndex = getRandomSlideIndex();
+                showSlide(randomIndex);
+            }, 100); // 0.1秒 = 100毫秒
+            
+            isPlaying = true;
+            updateStatus();
+        }
+
+        // 暫停函數
+        function pause() {
+            if (intervalId) {
+                clearInterval(intervalId);
+                intervalId = null;
+            }
+            isPlaying = false;
+            updateStatus();
+        }
+
+        // 切換播放/暫停
+        function togglePlayPause() {
+            if (isPlaying) {
+                pause();
+            } else {
+                play();
+            }
+        }
+
+        // 更新狀態顯示
+        function updateStatus() {
+            const statusElement = document.getElementById('status');
+            if (isPlaying) {
+                statusElement.textContent = '播放中... (點擊暫停)';
+                statusElement.style.background = 'rgba(0,128,0,0.7)';
+            } else {
+                statusElement.textContent = '已暫停 (點擊開始)';
+                statusElement.style.background = 'rgba(128,0,0,0.7)';
+            }
+        }
+
+        // 台羅拼音表功能
+        const tailoBtn = document.getElementById('tailo-btn');
+        const tailoOverlay = document.getElementById('tailo-overlay');
+        const tailoCloseBtn = document.getElementById('tailo-close-btn');
+
+        // 開啟台羅拼音表
+        tailoBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            tailoOverlay.classList.add('show');
+            // 暫停遊戲
+            if (isPlaying) {
+                pause();
+            }
+        });
+
+        // 關閉台羅拼音表
+        tailoCloseBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            tailoOverlay.classList.remove('show');
+        });
+
+        // 點擊背景也可以關閉
+        tailoOverlay.addEventListener('click', function(e) {
+            if (e.target === tailoOverlay) {
+                tailoOverlay.classList.remove('show');
+            }
+        });
+
+        // 滑鼠點擊事件
+        document.getElementById('game-container').addEventListener('click', function(e) {
+            togglePlayPause();
+        });
+
+        // 鍵盤事件（空白鍵、方向鍵、PageUp/PageDown）
+        document.addEventListener('keydown', function(e) {
+            // 如果台羅拼音表正在顯示，ESC 鍵關閉
+            if (tailoOverlay.classList.contains('show')) {
+                if (e.code === 'Escape') {
+                    e.preventDefault();
+                    tailoOverlay.classList.remove('show');
+                }
+                return;
+            }
+
+            // 空白鍵
+            if (e.code === 'Space') {
+                e.preventDefault();
+                togglePlayPause();
+            }
+            // 方向鍵：上、下、左、右
+            else if (e.code === 'ArrowUp' || e.code === 'ArrowDown' || 
+                     e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+                e.preventDefault();
+                togglePlayPause();
+            }
+            // 簡報筆按鍵：PageUp（上一頁/左鍵）、PageDown（下一頁/右鍵）
+            else if (e.code === 'PageUp' || e.code === 'PageDown') {
+                e.preventDefault();
+                togglePlayPause();
+            }
+        });
+
+        // 禁止右鍵選單
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        // 禁止選取文字（額外保護）
+        document.addEventListener('selectstart', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        // 禁止拖曳
+        document.addEventListener('dragstart', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        // 初始化 - 顯示第一張投影片
+        showSlide(0);
+        updateStatus();
+    </script>
+<script>/* 預載圖片（拆圖版新增；不影響版面與流程） */window.addEventListener("load",function(){try{["img/1.jpg", "img/13.jpg", "img/14.jpg", "img/16.jpg", "img/18.jpg", "img/19.jpg", "img/20.jpg", "img/22.jpg", "img/24.jpg", "img/26.jpg", "img/27.jpg", "img/28.jpg", "img/30.jpg", "img/31.jpg", "img/33.jpg", "img/36.jpg", "img/37.jpg", "img/38.jpg", "img/40.jpg", "img/41.jpg", "img/45.jpg", "img/46.jpg", "img/47.jpg", "img/49.jpg", "img/54.jpg", "img/56.jpg", "img/59.jpg", "img/6.jpg", "img/60.jpg", "img/61.jpg", "img/63.jpg", "img/64.jpg", "img/65.jpg", "img/66.jpg", "img/67.jpg", "img/69.jpg", "img/7.jpg", "img/70.jpg", "img/72.jpg", "img/73.jpg", "img/74.jpg", "img/75.jpg", "img/78.jpg", "img/79.jpg", "img/8.jpg", "img/80.jpg", "img/81.jpg", "img/82.jpg", "img/85.jpg", "img/88.jpg", "img/9.jpg", "img/91.jpg", "img/93.jpg", "img/94.jpg", "img/95.jpg", "img/97.jpg", "img/98.jpg", "img/99.jpg", "img/image.jpg", "img/image.png", "img/tailo-image.png"].forEach(function(u){var i=new Image();i.src=u;});}catch(e){}});</script>
+</body>
+</html>
