@@ -111,7 +111,7 @@ d.addEventListener('fullscreenchange',fsc);d.addEventListener('webkitfullscreenc
 /* 下載鈕：先預覽（不進入全螢幕），再按「下載 PDF」。Chrome／Edge 電腦版開「另存新檔」並預設桌面，其他瀏覽器用一般下載。
    © 2026 詹宗龍（臺中明道中學） */
 (() => {
-  const DOCS = [{"tab": "講義(小組)", "title": "學思達講義(小組)《器官亂數》", "img": ["handout-1.webp?v=80988c91", "handout-2.webp?v=836fd2d0", "handout-3.webp?v=9a152904", "handout-4.webp?v=31c58b9b", "handout-5.webp?v=a9bf4bd5"], "pdf": "handout.pdf?v=513a9fa8", "name": "詹宗龍-器官亂數-學思達講義(小組).pdf", "wide": true, "tl": "handout-text.json?v=dcfe6c88"}, {"tab": "講義(個人)", "title": "學思達講義(個人)《器官亂數》", "img": ["handout-personal-1.webp?v=5b20612a", "handout-personal-2.webp?v=7b70a9cd"], "pdf": "handout-personal.pdf?v=1712e9f3", "name": "詹宗龍-器官亂數-學思達講義(個人).pdf", "wide": true, "tl": "handout-personal-text.json?v=322742e0"}], LINKS = [];
+  const DOCS = [{"tab": "講義(小組)", "title": "學思達講義(小組)《器官亂數》", "img": ["handout-1.webp?v=80988c91", "handout-2.webp?v=836fd2d0", "handout-3.webp?v=9a152904", "handout-4.webp?v=31c58b9b", "handout-5.webp?v=a9bf4bd5"], "pdf": "handout.pdf?v=513a9fa8", "name": "詹宗龍-器官亂數-學思達講義(小組).pdf", "wide": true, "tl": "handout-text.json?v=dcfe6c88"}, {"tab": "講義(個人)", "title": "學思達講義(個人)《器官亂數》", "img": ["handout-personal-1.webp?v=dfb68f40", "handout-personal-2.webp?v=7b70a9cd"], "pdf": "handout-personal.pdf?v=1712e9f3", "name": "詹宗龍-器官亂數-學思達講義(個人).pdf", "wide": true, "tl": "handout-personal-text.json?v=56b5c3d1"}], LINKS = [];
   const d = document, $ = id => d.getElementById(id);
   const ov = d.createElement('div');
   ov.id = 'thk'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '下載');
